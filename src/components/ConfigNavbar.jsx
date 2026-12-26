@@ -37,6 +37,7 @@ function MenuItem({ item, depth = 0, preferLeft = false, onCloseParent }) {
   const triggerRef = useRef(null)
   const panelRef = useRef(null)
   const closeTimer = useRef(null)
+  const hoverOpenedAt = useRef(0)
 
   useEffect(() => () => clearTimeout(closeTimer.current), [])
 
@@ -59,7 +60,11 @@ function MenuItem({ item, depth = 0, preferLeft = false, onCloseParent }) {
     else if (depth > 0 && flipLeft && rect.left < 12) setFlipOverride(false)
   }, [open, depth, flipLeft])
 
-  const openMenu = () => { clearTimeout(closeTimer.current); setOpenedAt(pathname) }
+  const openMenu = () => {
+    clearTimeout(closeTimer.current)
+    if (!open) hoverOpenedAt.current = Date.now()
+    setOpenedAt(pathname)
+  }
   const closeMenu = () => {
     clearTimeout(closeTimer.current)
     closeTimer.current = setTimeout(() => { setOpenedAt(null); setFlipOverride(null) }, 90)
@@ -104,8 +109,16 @@ function MenuItem({ item, depth = 0, preferLeft = false, onCloseParent }) {
         aria-expanded={hasChildren ? open : undefined}
         onKeyDown={handleKeyDown}
         onClick={(e) => {
-          if (hasChildren) { e.preventDefault(); setOpenedAt(open ? null : pathname) }
-          else onCloseParent?.()
+          if (hasChildren) {
+            e.preventDefault()
+            if (open && Date.now() - hoverOpenedAt.current < 300) {
+              hoverOpenedAt.current = 0
+              return
+            }
+            setOpenedAt(open ? null : pathname)
+          } else {
+            onCloseParent?.()
+          }
         }}
         className={linkClass}
       >
