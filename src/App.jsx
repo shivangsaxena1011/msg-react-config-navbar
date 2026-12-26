@@ -5,7 +5,7 @@ import configNavbarData from './data/configNavbarData'
 function flattenRoutes(items, trail = []) {
   return items.flatMap((item) => {
     const nextTrail = [...trail, item.label]
-    const current = [{ to: item.to, label: item.label, badge: item.badge, trail: nextTrail }]
+    const current = item.to ? [{ to: item.to, label: item.label, badge: item.badge, trail: nextTrail }] : []
     const children = item.children?.length ? flattenRoutes(item.children, nextTrail) : []
     return [...current, ...children]
   })
@@ -52,7 +52,7 @@ function DemoPage({ route }) {
 
         <p className="mt-2 text-sm text-slate-600">
           Current route:{' '}
-          <code className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-800">
+          <code className="break-all rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-800">
             {pathname}
           </code>
         </p>
